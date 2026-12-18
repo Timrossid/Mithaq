@@ -36,4 +36,9 @@ describe("GET /api/health", () => {
   it("runs in the Node.js runtime so process.uptime() is available", () => {
     expect(runtime).toBe("nodejs");
   });
+
+  it("returns Cache-Control: no-store so health is never cached", async () => {
+    const res = await GET();
+    expect(res.headers.get("cache-control")).toBe("no-store");
+  });
 });
