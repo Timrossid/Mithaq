@@ -34,7 +34,7 @@ export const CAPABILITIES_DESCRIPTOR_VERSION = 1;
 export const SUPPORTED_SDK_VERSION_RANGE = ">=0.1.1 <1";
 
 /** Public + CDN/browser cacheable — the payload contains nothing sensitive. */
-export const CAPABILITIES_CACHE_CONTROL = "public, max-age=300, stale-while-revalidate=600";
+export const CAPABILITIES_CACHE_CONTROL = "public, max-age=300, stale-while-revalidate=60";
 
 export type CapabilitiesContractKey =
   | "issuer_registry"

@@ -60,6 +60,11 @@ describe("buildCapabilitiesDescriptor", () => {
     expect(descriptor.sdk.version_range).toMatch(/^>=/);
   });
 
+  it("exports a cache directive that includes stale-while-revalidate=60", async () => {
+    const { CAPABILITIES_CACHE_CONTROL } = await loadModule();
+    expect(CAPABILITIES_CACHE_CONTROL).toContain("stale-while-revalidate=60");
+  });
+
   it("derives the issuer summary as an ordered union of served types", async () => {
     fetchRegisteredIssuers.mockResolvedValue([
       { credentialTypes: ["funds", "kyc"] },
