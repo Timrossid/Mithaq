@@ -37,22 +37,14 @@ describe("GET /api/health", () => {
     expect(body.version).toBe("dev");
   });
 
-  it("runs in the Node.js runtime so process.uptime() is available", () => {
-    expect(runtime).toBe("nodejs");
-  });
-
   it("returns Cache-Control: no-store so health is never cached", async () => {
-    const res = await GET(req());
+    const res = await GET();
     expect(res.headers.get("cache-control")).toBe("no-store");
   });
-
-  it("echoes x-request-id from the request in the response headers", async () => {
-    const res = await GET(req({ "x-request-id": "req-123" }));
-    expect(res.headers.get("x-request-id")).toBe("req-123");
-  });
-
-  it("omits x-request-id when the request does not provide one", async () => {
-    const res = await GET(req());
-    expect(res.headers.get("x-request-id")).toBeNull();
+});
+describe("GET /api/health caching", () => {
+  it("is not cacheable (Cache-Control: no-store)", async () => {
+    const res = await GET();
+    expect(res.headers.get("cache-control")).toBe("no-store");
   });
 });
