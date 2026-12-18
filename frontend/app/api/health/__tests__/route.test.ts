@@ -6,6 +6,10 @@
 import { describe, it, expect, afterEach, vi } from "vitest";
 import { GET, runtime } from "../route";
 
+function req(headers: Record<string, string> = {}) {
+  return new Request("http://localhost/api/health", { headers });
+}
+
 afterEach(() => {
   vi.unstubAllEnvs();
 });
@@ -13,7 +17,7 @@ afterEach(() => {
 describe("GET /api/health", () => {
   it("returns 200 with status, service and version metadata", async () => {
     vi.stubEnv("NEXT_PUBLIC_APP_VERSION", "1.2.3");
-    const res = await GET();
+    const res = await GET(req());
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body).toMatchObject({
@@ -29,7 +33,7 @@ describe("GET /api/health", () => {
 
   it("falls back to version 'dev' when NEXT_PUBLIC_APP_VERSION is unset", async () => {
     vi.stubEnv("NEXT_PUBLIC_APP_VERSION", undefined);
-    const body = await (await GET()).json();
+    const body = await (await GET(req())).json();
     expect(body.version).toBe("dev");
   });
 
@@ -38,7 +42,17 @@ describe("GET /api/health", () => {
   });
 
   it("returns Cache-Control: no-store so health is never cached", async () => {
-    const res = await GET();
+    const res = await GET(req());
     expect(res.headers.get("cache-control")).toBe("no-store");
+  });
+
+  it("echoes x-request-id from the request in the response headers", async () => {
+    const res = await GET(req({ "x-request-id": "req-123" }));
+    expect(res.headers.get("x-request-id")).toBe("req-123");
+  });
+
+  it("omits x-request-id when the request does not provide one", async () => {
+    const res = await GET(req());
+    expect(res.headers.get("x-request-id")).toBeNull();
   });
 });

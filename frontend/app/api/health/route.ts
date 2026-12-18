@@ -12,7 +12,8 @@ const SERVICE_NAME = "mithaq-frontend";
  * while the process can respond; dependency readiness lives in /api/ready.
  * See docs/HEALTHCHECKS.md.
  */
-export async function GET() {
+export async function GET(request: Request) {
+  const requestId = request.headers.get("x-request-id");
   return NextResponse.json(
     {
       status: "ok",
@@ -24,7 +25,10 @@ export async function GET() {
       outboundSink: outboundSinkStats(),
     },
     {
-      headers: { "Cache-Control": "no-store" },
+      headers: {
+        "Cache-Control": "no-store",
+        ...(requestId ? { "x-request-id": requestId } : {}),
+      },
     },
   );
 }
